@@ -1,0 +1,33 @@
+{
+  "versaoContrato": 1,
+  "versaoSkills": "0.1.0",
+  "aplicacoes": [
+    {
+      "codigo": "LCUC",
+      "nome": "Caso de uso de exemplo",
+      "prefixoModulos": "LCUC",
+      "tipo": "web",
+      "modeloAcesso": "B2E",
+      "tema": { "modulo": "a confirmar", "aplicacao": "a confirmar", "confirmado": false },
+      "modulos": [
+        { "nome": "LCUC_Documentos_IS", "camada": "foundation", "sufixo": "_IS" },
+        { "nome": "LCUC_Documentos_CS", "camada": "core", "sufixo": "_CS" },
+        { "nome": "LCUC_Portal_WEB", "camada": "end-user", "sufixo": "_WEB" },
+        { "nome": "LCUC_DocumentosCS_BDD", "camada": "testes", "sufixo": "_BDD" }
+      ]
+    }
+  ],
+  "sufixos": {
+    "foundation": ["_IS", "_TH", "_LIB"],
+    "core": ["_CS", "_BL", "_API"],
+    "end-user": ["_WEB", "_MOB", "_VW"],
+    "testes": ["_BDD"]
+  },
+  "ambiente": {
+    "desenvolvimento": "o host do DSV da aplicação",
+    "serviceStudioHomologado": "a confirmar",
+    "propriedadeSecretaDisponivel": "nao-conferido"
+  },
+  "pastaSkills": ".github/skills",
+  "feedback": { "repositorio": "owner/petrobras-o11-kit", "host": "github.com", "compartilharComKit": false }
+}

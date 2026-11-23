@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "petrobras-o11/contrato/registro.schema.json",
+  "title": "Uma entrada de docs/petrobras/registro/",
+  "description": "Rascunho da versão 1 do contrato. Cada elemento vive em docs/petrobras/registro/<modulo>/<tipo>/<elemento>.json. Nunca guarda valor de segredo.",
+  "type": "object",
+  "required": ["versaoContrato", "tipo", "modulo", "elemento", "finalidade", "origem", "estado", "atualizadoEm", "detalhes"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoContrato": { "const": 1 },
+    "tipo": {
+      "enum": [
+        "rest-consumida",
+        "soap-consumido",
+        "rest-exposta",
+        "soap-exposto",
+        "base-externa",
+        "tela",
+        "role",
+        "grupo",
+        "propriedade",
+        "credencial",
+        "timer",
+        "excecao"
+      ]
+    },
+    "modulo": { "type": "string", "minLength": 1 },
+    "elemento": { "type": "string", "minLength": 1 },
+    "finalidade": {
+      "type": "string",
+      "description": "Para que o elemento serve, numa frase. Pode ficar vazia numa entrada da sonda até a pessoa completar."
+    },
+    "origem": { "enum": ["agente", "sonda"] },
+    "estado": { "enum": ["ativo", "removido"] },
+    "atualizadoEm": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "classificacao": {
+      "type": "string",
+      "description": "A classificação do dado que o elemento trafega ou guarda, quando couber."
+    },
+    "detalhes": { "$ref": "#/$defs/semSegredo" }
+  },
+  "allOf": [
+    { "if": { "properties": { "tipo": { "const": "rest-consumida" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/restConsumida" } } } },
+    { "if": { "properties": { "tipo": { "const": "soap-consumido" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/soapConsumido" } } } },
+    { "if": { "properties": { "tipo": { "const": "rest-exposta" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/servicoExposto" } } } },
+    { "if": { "properties": { "tipo": { "const": "soap-exposto" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/servicoExposto" } } } },
+    { "if": { "properties": { "tipo": { "const": "base-externa" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/baseExterna" } } } },
+    { "if": { "properties": { "tipo": { "const": "tela" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/tela" } } } },
+    { "if": { "properties": { "tipo": { "const": "role" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/role" } } } },
+    { "if": { "properties": { "tipo": { "const": "grupo" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/grupo" } } } },
+    { "if": { "properties": { "tipo": { "const": "propriedade" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/propriedade" } } } },
+    { "if": { "properties": { "tipo": { "const": "credencial" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/credencial" } } } },
+    { "if": { "properties": { "tipo": { "const": "timer" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/timer" } } } },
+    { "if": { "properties": { "tipo": { "const": "excecao" } } }, "then": { "properties": { "detalhes": { "$ref": "#/$defs/excecao" } } } }
+  ],
+  "$defs": {
+    "semSegredo": {
+      "type": "object",
+      "description": "Os detalhes nunca têm um campo com nome de segredo.",
+      "propertyNames": {
+        "not": {
+          "enum": ["valor", "value", "senha", "password", "pwd", "secret", "segredo", "token", "connectionString", "clientSecret"]
+        }
+      }
+    },
+    "autenticacao": {
+      "enum": ["nenhuma", "basic", "oauth2-client-credentials", "api-key", "bearer", "integrada", "custom"]
+    },
+    "varconfig": {
+      "type": "array",
+      "description": "Os nomes das variáveis no Varconfig, nunca os valores.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "restConsumida": {
+      "type": "object",
+      "required": ["urlBase", "autenticacao"],
+      "properties": {
+        "urlBase": { "type": "string" },
+        "autenticacao": { "$ref": "#/$defs/autenticacao" },
+        "varconfig": { "$ref": "#/$defs/varconfig" },
+        "destino": { "type": "string", "description": "O sistema do outro lado." }
+      }
+    },
+    "soapConsumido": {
+      "type": "object",
+      "required": ["wsdl", "autenticacao"],
+      "properties": {
+        "wsdl": { "type": "string" },
+        "autenticacao": { "$ref": "#/$defs/autenticacao" },
+        "varconfig": { "$ref": "#/$defs/varconfig" },
+        "destino": { "type": "string" }
+      }
+    },
+    "servicoExposto": {
+      "type": "object",
+      "required": ["endpoint", "autenticacao"],
+      "properties": {
+        "endpoint": { "type": "string" },
+        "autenticacao": { "$ref": "#/$defs/autenticacao" },
+        "consumidores": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "baseExterna": {
+      "type": "object",
+      "required": ["conexao"],
+      "properties": {
+        "conexao": { "type": "string", "description": "O nome da conexão no Service Center." },
+        "varconfig": { "$ref": "#/$defs/varconfig" }
+      }
+    },
+    "tela": {
+      "type": "object",
+      "required": ["acesso"],
+      "properties": {
+        "url": { "type": "string" },
+        "acesso": {
+          "type": "object",
+          "required": ["anonimo", "roles"],
+          "properties": {
+            "anonimo": { "type": "boolean" },
+            "roles": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": ["publica"],
+      "properties": {
+        "publica": { "type": "boolean" },
+        "grupos": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "grupo": {
+      "type": "object",
+      "required": ["roles"],
+      "properties": {
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "nivel": { "enum": ["amplo-uso", "corporativo", "personalizado"] },
+        "fluxoAprovacao": { "type": "string" }
+      }
+    },
+    "propriedade": {
+      "type": "object",
+      "required": ["secreta", "confidencial"],
+      "properties": {
+        "secreta": { "type": "boolean", "description": "Se a propriedade de site é IsSecret." },
+        "confidencial": { "type": "boolean", "description": "Se o valor é confidencial e entra pelo Varconfig." },
+        "varconfig": { "$ref": "#/$defs/varconfig" }
+      }
+    },
+    "credencial": {
+      "type": "object",
+      "required": ["varconfig"],
+      "properties": {
+        "varconfig": { "type": "string", "minLength": 1 },
+        "usadaPor": { "type": "string", "description": "O elemento que usa a credencial, pela chave do registro." }
+      }
+    },
+    "timer": {
+      "type": "object",
+      "properties": {
+        "agenda": { "type": "string" },
+        "acao": { "type": "string" }
+      }
+    },
+    "excecao": {
+      "type": "object",
+      "required": ["regra", "motivo", "papel"],
+      "properties": {
+        "regra": { "type": "string", "pattern": "^PB-[A-Z]+-\\d{3}$" },
+        "motivo": { "type": "string", "minLength": 1 },
+        "papel": { "type": "string", "minLength": 1, "description": "O papel de quem pediu (RT, gestor, desenvolvedor), nunca o nome da pessoa." }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.local.*
+# Arquivos de rascunho que os scripts recebem com --file
+entries.json
+lesson.json

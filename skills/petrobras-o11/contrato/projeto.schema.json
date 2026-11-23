@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "petrobras-o11/contrato/projeto.schema.json",
+  "title": "docs/petrobras/projeto.json",
+  "description": "Rascunho da versão 1 do contrato. A petrobras-o11-setup escreve; todas as skills da família leem.",
+  "type": "object",
+  "required": ["versaoContrato", "versaoSkills", "aplicacoes", "sufixos", "ambiente", "pastaSkills", "feedback"],
+  "additionalProperties": false,
+  "properties": {
+    "versaoContrato": { "const": 1 },
+    "versaoSkills": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "A versão da família que configurou o projeto."
+    },
+    "aplicacoes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Uma lista desde a v1: um repositório de fábrica pode ter mais de uma aplicação de negócio.",
+      "items": { "$ref": "#/$defs/aplicacao" }
+    },
+    "sufixos": {
+      "type": "object",
+      "description": "Os sufixos de módulo que o projeto adota, por camada. As fontes divergem: a setup mostra as convenções e grava a escolhida.",
+      "required": ["foundation", "core", "end-user", "testes"],
+      "additionalProperties": false,
+      "properties": {
+        "foundation": { "$ref": "#/$defs/sufixos" },
+        "core": { "$ref": "#/$defs/sufixos" },
+        "end-user": { "$ref": "#/$defs/sufixos" },
+        "testes": { "$ref": "#/$defs/sufixos" }
+      }
+    },
+    "ambiente": {
+      "type": "object",
+      "required": ["desenvolvimento", "serviceStudioHomologado", "propriedadeSecretaDisponivel"],
+      "additionalProperties": false,
+      "properties": {
+        "desenvolvimento": {
+          "type": "string",
+          "description": "Como reconhecer o DSV, por exemplo o host. O agente só publica depois de a pessoa confirmar, na sessão, que está nele."
+        },
+        "serviceStudioHomologado": {
+          "type": "string",
+          "description": "A versão do Service Studio homologada pela Petrobras, a que o portal da empresa distribui."
+        },
+        "propriedadeSecretaDisponivel": {
+          "enum": ["sim", "nao", "nao-conferido"],
+          "description": "Se o ambiente aceita propriedade de site secreta (IsSecret) na publicação."
+        }
+      }
+    },
+    "pastaSkills": {
+      "type": "string",
+      "description": "Onde o host instalou a família, relativa à raiz do projeto, por exemplo .github/skills ou .claude/skills."
+    },
+    "feedback": {
+      "type": "object",
+      "required": ["repositorio", "host", "compartilharComKit"],
+      "additionalProperties": false,
+      "properties": {
+        "repositorio": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "O repositório da família, onde os issues de lição são abertos (owner/nome)."
+        },
+        "host": { "type": "string", "description": "github.com, ou o host do GitHub Enterprise." },
+        "compartilharComKit": {
+          "type": "boolean",
+          "description": "Falso por padrão: num projeto Petrobras, lição não vai para o kit público, salvo pedido da pessoa."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sufixos": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^_[A-Za-z]+$" }
+    },
+    "aplicacao": {
+      "type": "object",
+      "required": ["codigo", "nome", "prefixoModulos", "tipo", "modeloAcesso", "tema", "modulos"],
+      "additionalProperties": false,
+      "properties": {
+        "codigo": { "type": "string", "minLength": 1 },
+        "nome": { "type": "string", "minLength": 1 },
+        "prefixoModulos": {
+          "type": "string",
+          "minLength": 1,
+          "description": "O prefixo que os módulos desta aplicação usam de fato."
+        },
+        "nomeParaRoles": {
+          "type": "string",
+          "pattern": "^[A-Za-z]",
+          "description": "O prefixo das roles quando o código começa com dígito: role não pode começar com número."
+        },
+        "tipo": { "enum": ["web", "mobile", "ambos"] },
+        "modeloAcesso": { "enum": ["B2E", "B2B", "B2C"] },
+        "tema": {
+          "type": "object",
+          "required": ["modulo", "aplicacao", "confirmado"],
+          "additionalProperties": false,
+          "properties": {
+            "modulo": { "type": "string" },
+            "aplicacao": { "type": "string" },
+            "confirmado": {
+              "type": "boolean",
+              "description": "Falso enquanto a pessoa não confirmar que este é o tema Petrobras a usar como base."
+            }
+          }
+        },
+        "modulos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["nome", "camada", "sufixo"],
+            "additionalProperties": false,
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "camada": { "enum": ["foundation", "core", "end-user", "testes"] },
+              "sufixo": { "type": "string", "pattern": "^_[A-Za-z]+$" }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "codigo": { "pattern": "^[0-9]" } } },
+      "then": { "required": ["nomeParaRoles"] }
+    }
+  }
+}
