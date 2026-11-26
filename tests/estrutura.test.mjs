@@ -191,6 +191,36 @@ describe('os catálogos', () => {
   });
 });
 
+describe('o endereço do repositório da família', () => {
+  // O dono muda quando o repositório for para o GitHub da Petrobras: este teste garante que ele muda em todo lugar.
+  const PULAR = new Set(['.git', 'node_modules']);
+  const textos = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+      if (PULAR.has(d.name)) return [];
+      const p = path.join(dir, d.name);
+      return d.isDirectory() ? textos(p) : [p];
+    });
+
+  test('todo lugar cita o dono do repositório de feedback do exemplo, e nenhum ficou com marcador', () => {
+    const { repositorio } = json('skills', 'petrobras-o11-setup', 'assets', 'projeto.exemplo.json').feedback;
+    const [dono, nome] = repositorio.split('/');
+    assert.equal(nome, 'petrobras-o11-kit');
+    assert.ok(!/owner|dono|<|>/i.test(dono), `o exemplo ainda tem um marcador: ${repositorio}`);
+    const encontrados = new Map();
+    for (const arquivo of textos(ROOT)) {
+      for (const m of fs.readFileSync(arquivo, 'utf8').matchAll(/([A-Za-z0-9<>_-]+)\/petrobras-o11-kit\b/g)) {
+        encontrados.set(m[1], path.relative(ROOT, arquivo));
+      }
+    }
+    for (const [achado, arquivo] of encontrados) assert.equal(achado, dono, `${arquivo} cita ${achado}`);
+  });
+
+  test('o README mostra o comando de instalação com esse dono', () => {
+    const { repositorio } = json('skills', 'petrobras-o11-setup', 'assets', 'projeto.exemplo.json').feedback;
+    assert.ok(read('README.md').includes(`npx skills add ${repositorio}`));
+  });
+});
+
 describe('o modelo de issue de lição', () => {
   test('tem as seções do desenho, na ordem', () => {
     const texto = read('.github', 'ISSUE_TEMPLATE', 'licao.md');

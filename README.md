@@ -78,8 +78,11 @@ O desenho está em
 Num projeto que já tem o o11-flow-kit configurado:
 
 ```
-npx skills add <owner>/petrobras-o11-kit
+npx skills add alexandreafc/petrobras-o11-kit
 ```
 
-Depois, peça ao agente para configurar o projeto Petrobras. O endereço definitivo do repositório segue as diretrizes da
-Arquitetura da TIC para guardar skills, no GitHub da Petrobras.
+O repositório é privado: o comando precisa de acesso git a ele. Depois, peça ao agente para configurar o projeto
+Petrobras.
+
+Quando o repositório for para o GitHub da Petrobras, como pedem as diretrizes da Arquitetura da TIC, o dono muda em todo
+lugar que cita o endereço. O teste de estrutura confere que nenhum ficou para trás.

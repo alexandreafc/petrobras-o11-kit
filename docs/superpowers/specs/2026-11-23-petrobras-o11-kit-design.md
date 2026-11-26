@@ -477,7 +477,8 @@ São decisões minhas, para conferir.
 - **Ferramentas na máquina:** Node 18 ou mais novo e o `gh` são opcionais, e cada um tem um caminho manual (5.3 e 5.5).
   O acesso ao github.com e ao npm para instalar o kit, a oficial e esta família segue o README do kit, com a cópia das
   pastas como alternativa.
-- **Instalação:** `npx skills add <owner>/petrobras-o11-kit` no projeto, com acesso git ao repositório e o agente
+- **Instalação:** `npx skills add alexandreafc/petrobras-o11-kit` no projeto (o endereço de hoje, que muda quando o
+  repositório for para o GitHub da Petrobras), com acesso git ao repositório e o agente
   escolhido (`-a github-copilot` ou `-a claude-code`). Sem Node, o caminho é copiar as pastas, como no kit.
 - **Configuração.** A setup:
   - pergunta e grava o `projeto.json`;

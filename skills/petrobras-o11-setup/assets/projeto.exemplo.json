@@ -1,6 +1,6 @@
 {
   "versaoContrato": 1,
-  "versaoSkills": "0.1.0",
+  "versaoSkills": "0.1.1",
   "aplicacoes": [
     {
       "codigo": "LCUC",
@@ -29,5 +29,5 @@
     "propriedadeSecretaDisponivel": "nao-conferido"
   },
   "pastaSkills": ".github/skills",
-  "feedback": { "repositorio": "owner/petrobras-o11-kit", "host": "github.com", "compartilharComKit": false }
+  "feedback": { "repositorio": "alexandreafc/petrobras-o11-kit", "host": "github.com", "compartilharComKit": false }
 }
